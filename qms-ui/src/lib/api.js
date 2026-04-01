@@ -1,0 +1,39 @@
+import axios from 'axios'
+import { getAccessToken } from '../store/authStore'
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080'
+
+export const api = axios.create({
+  baseURL: API_BASE_URL,
+  timeout: 15000,
+})
+
+api.interceptors.request.use((config) => {
+  const token = getAccessToken()
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
+  return config
+})
+
+export const endpoints = {
+  sendOtp: '/api/v1/auth/send-otp',
+  verifyOtp: '/api/v1/auth/verify-otp',
+  centers: '/api/v1/catalog/centers',
+  servicesByCenter: (centerId) => `/api/v1/catalog/centers/${centerId}/services`,
+  queueBook: '/api/v1/queue/token',
+  myTickets: (days = 2, limit = 5) => `/api/v1/queue/my-tickets?days=${days}&limit=${limit}`,
+  queueStatus: (entryId) => `/api/v1/queue/status/${entryId}`,
+  queueEstimate: (queueKey) => `/api/v1/queue/${encodeURIComponent(queueKey)}/estimate`,
+  adminCenters: '/api/v1/admin/centers',
+  adminServices: '/api/v1/admin/services',
+  adminSlots: '/api/v1/admin/slots',
+  adminCreateUser: '/api/v1/admin/users/admin',
+  adminCenterQueue: (centerId, date) => `/api/v1/admin/centers/${centerId}/queue${date ? `?date=${date}` : ''}`,
+  adminNext: '/api/v1/admin/call-next',
+  adminPause: '/api/v1/admin/queue/pause',
+  adminResume: '/api/v1/admin/queue/resume',
+  adminComplete: (queueEntryId) => `/api/v1/admin/queue/${queueEntryId}/complete`,
+}
+
+export { API_BASE_URL }

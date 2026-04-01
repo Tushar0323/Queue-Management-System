@@ -1,0 +1,103 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+:root {
+	font-family: 'Space Grotesk', sans-serif;
+	color: #dbe7ff;
+	background-color: #060913;
+}
+
+body {
+	margin: 0;
+	min-width: 320px;
+	color: #dbe7ff;
+	background:
+		radial-gradient(circle at 15% -5%, rgba(34, 197, 94, 0.18), transparent 30%),
+		radial-gradient(circle at 88% 2%, rgba(56, 189, 248, 0.18), transparent 28%),
+		linear-gradient(140deg, #04070f 0%, #08111d 45%, #050a16 100%);
+}
+
+.bg-grid {
+	background:
+		radial-gradient(circle at 8% 0%, rgba(16, 185, 129, 0.2), transparent 32%),
+		radial-gradient(circle at 92% 8%, rgba(14, 165, 233, 0.2), transparent 28%),
+		linear-gradient(120deg, #04070f 0%, #061425 55%, #050b18 100%);
+	position: relative;
+	overflow: hidden;
+}
+
+.bg-grid::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background-image:
+		linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+	background-size: 42px 42px;
+	opacity: 0.28;
+	mask-image: radial-gradient(circle at center, black 42%, transparent 90%);
+}
+
+.input {
+	@apply rounded-xl border border-cyan-400/30 bg-slate-900/60 px-3 py-2.5 text-sm text-slate-100 outline-none placeholder:text-slate-400 ring-cyan-300/70 transition focus:border-cyan-300 focus:ring;
+}
+
+.btn {
+	@apply rounded-xl border border-cyan-300/40 bg-cyan-500/15 px-4 py-2.5 text-sm font-semibold text-cyan-100 transition hover:-translate-y-0.5 hover:bg-cyan-400/25;
+}
+
+.btn-alt {
+	@apply rounded-xl border border-emerald-300/40 bg-emerald-500/15 px-4 py-2.5 text-sm font-semibold text-emerald-100 transition hover:-translate-y-0.5 hover:bg-emerald-400/25;
+}
+
+.panel {
+	@apply rounded-3xl border border-cyan-300/20 bg-slate-900/70 shadow-[0_20px_80px_-40px_rgba(56,189,248,0.5)] backdrop-blur;
+}
+
+.scan-line {
+	position: relative;
+	overflow: hidden;
+}
+
+.scan-line::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	height: 2px;
+	background: linear-gradient(90deg, transparent 0%, rgba(34, 211, 238, 0.9) 50%, transparent 100%);
+	animation: scan 7s linear infinite;
+}
+
+.float-in {
+	animation: floatIn 0.6s ease-out both;
+}
+
+@keyframes scan {
+	0% {
+		transform: translateY(-10%);
+		opacity: 0;
+	}
+	35% {
+		opacity: 0.2;
+	}
+	65% {
+		opacity: 0.2;
+	}
+	100% {
+		transform: translateY(110%);
+		opacity: 0;
+	}
+}
+
+@keyframes floatIn {
+	from {
+		opacity: 0;
+		transform: translateY(14px) scale(0.99);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0) scale(1);
+	}
+}

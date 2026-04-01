@@ -1,0 +1,67 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: qms-postgres
+    environment:
+      POSTGRES_DB: qms
+      POSTGRES_USER: qms
+      POSTGRES_PASSWORD: qms
+    ports:
+      - "5432:5432"
+    volumes:
+      - qms_pg_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    container_name: qms-redis
+    ports:
+      - "6379:6379"
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.1
+    container_name: qms-zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+
+  kafka:
+    image: confluentinc/cp-kafka:7.6.1
+    container_name: qms-kafka
+    depends_on:
+      - zookeeper
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    ports:
+      - "9092:9092"
+
+  app:
+    build: .
+    container_name: qms-app
+    depends_on:
+      - postgres
+      - redis
+      - kafka
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/qms
+      DB_USERNAME: qms
+      DB_PASSWORD: qms
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      JWT_SECRET: 44330d1ed6e84e80030769afb9acced2700592c3125b0a0b2fdf22c21eb29e4fa0d66731a5ad5eb569938e14fb068f3dc5103cf28086ba79a04877ab742fe969
+      JWT_ACCESS_MINUTES: 180
+      QUEUE_NEAR_THRESHOLD: 3
+    ports:
+      - "8080:8080"
+
+volumes:
+  qms_pg_data:

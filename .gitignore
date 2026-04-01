@@ -1,0 +1,48 @@
+# OS / Editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs
+*.log
+logs/
+
+# Root temp
+tmp/
+temp/
+
+# Frontend (qms-ui)
+qms-ui/node_modules/
+qms-ui/dist/
+qms-ui/dist-ssr/
+qms-ui/.env
+qms-ui/.env.*
+!qms-ui/.env.example
+qms-ui/npm-debug.log*
+qms-ui/yarn-debug.log*
+qms-ui/yarn-error.log*
+qms-ui/pnpm-debug.log*
+qms-ui/.eslintcache
+
+# Backend (Queue-Management-System)
+Queue-Management-System/target/
+Queue-Management-System/.mvn/wrapper/maven-wrapper.jar
+Queue-Management-System/*.log
+Queue-Management-System/.env
+Queue-Management-System/.env.*
+Queue-Management-System/out/
+
+# Java IDE metadata
+Queue-Management-System/.classpath
+Queue-Management-System/.project
+Queue-Management-System/.settings/
+Queue-Management-System/.factorypath
+Queue-Management-System/.apt_generated/
+Queue-Management-System/.springBeans
+Queue-Management-System/.sts4-cache/
+Queue-Management-System/*.iml
+Queue-Management-System/*.ipr
+Queue-Management-System/*.iws
