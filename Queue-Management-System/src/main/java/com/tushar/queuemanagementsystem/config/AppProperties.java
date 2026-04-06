@@ -63,3 +63,5 @@ public class AppProperties {
         public void setQueueEventsTopic(String queueEventsTopic) { this.queueEventsTopic = queueEventsTopic; }
     }
 }
+
+

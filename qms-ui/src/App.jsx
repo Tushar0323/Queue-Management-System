@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import AppHeader from './components/AppHeader'
 import ProtectedRoute from './components/ProtectedRoute'
@@ -12,7 +13,7 @@ import OtpLoginPage from './pages/LoginPage'
 import QueueControlPage from './pages/QueueControlPage'
 import ServiceManagementPage from './pages/ServiceManagementPage'
 import TokenStatusPage from './pages/TokenStatusPage'
-import { useAuthStore } from './store/authStore'
+import { logout as logoutAction, selectAuth, setAuth as setAuthAction } from './store/slices/authSlice'
 
 function createToastId() {
   if (globalThis.crypto?.randomUUID) {
@@ -22,7 +23,8 @@ function createToastId() {
 }
 
 function App() {
-  const { auth, setAuth, logout } = useAuthStore()
+  const dispatch = useDispatch()
+  const auth = useSelector(selectAuth)
   const [toasts, setToasts] = useState([])
 
   const notify = useMemo(
@@ -37,11 +39,11 @@ function App() {
   )
 
   function onAuthenticated(payload) {
-    setAuth(payload)
+    dispatch(setAuthAction(payload))
   }
 
   function logoutUser() {
-    logout()
+    dispatch(logoutAction())
     notify('Logged out successfully', 'success')
   }
 

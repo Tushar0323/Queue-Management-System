@@ -13,14 +13,14 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import com.tushar.queuemanagementsystem.domain.entity.ServiceCenter;
-import com.tushar.queuemanagementsystem.domain.entity.ServiceDefinition;
-import com.tushar.queuemanagementsystem.domain.entity.UserAccount;
-import com.tushar.queuemanagementsystem.domain.enums.CenterType;
-import com.tushar.queuemanagementsystem.domain.enums.UserRole;
-import com.tushar.queuemanagementsystem.domain.repository.ServiceCenterRepository;
-import com.tushar.queuemanagementsystem.domain.repository.ServiceDefinitionRepository;
-import com.tushar.queuemanagementsystem.domain.repository.UserAccountRepository;
+import com.tushar.queuemanagementsystem.model.ServiceCenter;
+import com.tushar.queuemanagementsystem.model.ServiceDefinition;
+import com.tushar.queuemanagementsystem.model.UserAccount;
+import com.tushar.queuemanagementsystem.model.enums.CenterType;
+import com.tushar.queuemanagementsystem.model.enums.UserRole;
+import com.tushar.queuemanagementsystem.repository.ServiceCenterRepository;
+import com.tushar.queuemanagementsystem.repository.ServiceDefinitionRepository;
+import com.tushar.queuemanagementsystem.repository.UserAccountRepository;
 
 @Configuration
 public class DataSeeder {
@@ -236,3 +236,5 @@ public class DataSeeder {
     private record DomainServiceTemplate(String name, String code, int averageServiceMinutes, int counters) {
     }
 }
+
+

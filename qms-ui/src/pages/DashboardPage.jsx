@@ -7,7 +7,6 @@ export default function DashboardPage({ notify }) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    setLoading(true)
     api.get(endpoints.centers)
       .then(({ data }) => setCenters(data))
       .catch(() => notify('Unable to load centers', 'error'))

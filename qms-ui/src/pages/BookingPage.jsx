@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useDispatch } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import { api, endpoints } from '../lib/api'
-import { useQueueStore } from '../store/queueStore'
+import { setActiveToken, setSelection } from '../store/slices/queueSlice'
 
 const priorities = ['NORMAL', 'PRIORITY']
 
 export default function BookingPage({ notify }) {
   const navigate = useNavigate()
-  const { setSelection, setActiveToken } = useQueueStore()
+  const dispatch = useDispatch()
   const [centers, setCenters] = useState([])
   const [services, setServices] = useState([])
   const [loading, setLoading] = useState(false)
@@ -45,8 +46,8 @@ export default function BookingPage({ notify }) {
         priority: form.priority,
       }
       const { data } = await api.post(endpoints.queueBook, payload)
-      setSelection({ centerId: Number(form.centerId), serviceId: Number(form.serviceId) })
-      setActiveToken(data)
+      dispatch(setSelection({ centerId: Number(form.centerId), serviceId: Number(form.serviceId) }))
+      dispatch(setActiveToken(data))
       notify(`Token ${data.tokenNumber} booked successfully`, 'success')
       navigate('/token-status')
     } catch (error) {

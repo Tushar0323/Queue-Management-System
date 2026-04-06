@@ -71,8 +71,12 @@ export default function UserDashboard({ notify }) {
       .get(endpoints.myTickets(2, 5))
       .then(({ data }) => {
         setRecentTickets(data)
-        if (!liveStatus && data.length > 0) {
-          setLiveStatus({
+        setLiveStatus((prevStatus) => {
+          if (prevStatus || data.length === 0) {
+            return prevStatus
+          }
+
+          return {
             queueEntryId: data[0].queueEntryId,
             tokenNumber: data[0].tokenNumber,
             queueKey: data[0].queueKey,
@@ -82,8 +86,8 @@ export default function UserDashboard({ notify }) {
             estimatedWaitMinutes: data[0].estimatedWaitMinutes ?? 0,
             status: data[0].status,
             nearTurn: data[0].livePosition > 0 && data[0].livePosition <= 3,
-          })
-        }
+          }
+        })
       })
       .catch(() => notify('Unable to load recent tickets', 'error'))
       .finally(() => setRecentLoading(false))

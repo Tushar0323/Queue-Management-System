@@ -9,8 +9,8 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
-import com.tushar.queuemanagementsystem.domain.entity.UserAccount;
-import com.tushar.queuemanagementsystem.domain.repository.UserAccountRepository;
+import com.tushar.queuemanagementsystem.model.UserAccount;
+import com.tushar.queuemanagementsystem.repository.UserAccountRepository;
 
 @Service
 public class AuthUserDetailsService implements UserDetailsService {
@@ -37,3 +37,5 @@ public class AuthUserDetailsService implements UserDetailsService {
         );
     }
 }
+
+

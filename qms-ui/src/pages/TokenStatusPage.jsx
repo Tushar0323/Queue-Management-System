@@ -1,10 +1,18 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
 import { API_BASE_URL, api, endpoints } from '../lib/api'
 import { createWsClient } from '../lib/ws'
-import { useQueueStore } from '../store/queueStore'
+import { setActiveToken as setActiveTokenAction } from '../store/slices/queueSlice'
 
 export default function TokenStatusPage({ notify }) {
-  const { activeToken, setActiveToken } = useQueueStore()
+  const dispatch = useDispatch()
+  const activeToken = useSelector((state) => state.queue.activeToken)
+  const setActiveToken = useCallback(
+    (token) => {
+      dispatch(setActiveTokenAction(token))
+    },
+    [dispatch],
+  )
   const [status, setStatus] = useState(activeToken)
 
   const wsClient = useMemo(
