@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { API_BASE_URL, api, endpoints } from '../lib/api'
 import { createWsClient } from '../lib/ws'
@@ -7,20 +7,15 @@ import { setActiveToken as setActiveTokenAction } from '../store/slices/queueSli
 export default function TokenStatusPage({ notify }) {
   const dispatch = useDispatch()
   const activeToken = useSelector((state) => state.queue.activeToken)
-  const setActiveToken = useCallback(
-    (token) => {
-      dispatch(setActiveTokenAction(token))
-    },
-    [dispatch],
-  )
   const [status, setStatus] = useState(activeToken)
 
+  // Create WebSocket client once on mount - don't recreate on dependency changes
   const wsClient = useMemo(
     () => createWsClient(API_BASE_URL, {
       onQueueUpdate: (payload) => {
         setStatus((prev) => {
           if (!prev?.queueEntryId || payload.queueEntryId === prev.queueEntryId) {
-            setActiveToken(payload)
+            dispatch(setActiveTokenAction(payload))
             return payload
           }
           return prev
@@ -30,7 +25,8 @@ export default function TokenStatusPage({ notify }) {
         notify(`Token ${payload.tokenNumber} is near.`, 'success')
       },
     }),
-    [notify, setActiveToken],
+    // Only recreate if notify changes (rare case)
+    [notify, dispatch],
   )
 
   useEffect(() => {
@@ -62,22 +58,22 @@ export default function TokenStatusPage({ notify }) {
           nearTurn: (latest.livePosition ?? 0) > 0 && (latest.livePosition ?? 0) <= 3,
         }
         setStatus(fallbackStatus)
-        setActiveToken(fallbackStatus)
+        dispatch(setActiveTokenAction(fallbackStatus))
       })
       .catch(() => {
         // Ignore fallback errors so the page can still render empty state gracefully.
       })
-  }, [setActiveToken, status?.queueEntryId])
+  }, [dispatch, status?.queueEntryId])
 
   useEffect(() => {
     if (!status?.queueEntryId) return
     api.get(endpoints.queueStatus(status.queueEntryId))
       .then(({ data }) => {
         setStatus(data)
-        setActiveToken(data)
+        dispatch(setActiveTokenAction(data))
       })
       .catch(() => notify('Unable to fetch live token status', 'error'))
-  }, [notify, setActiveToken, status?.queueEntryId])
+  }, [dispatch, notify, status?.queueEntryId])
 
   useEffect(() => {
     if (!status?.queueKey) return
@@ -98,7 +94,10 @@ export default function TokenStatusPage({ notify }) {
     )
   }
 
-  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(status.bookingKey || status.tokenNumber)}`
+  const qrUrl = useMemo(
+    () => `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(status.bookingKey || status.tokenNumber)}`,
+    [status.bookingKey, status.tokenNumber],
+  )
   const progress = Math.min(100, Math.max(8, (status.position > 0 ? (1 / status.position) * 100 : 100)))
 
   return (

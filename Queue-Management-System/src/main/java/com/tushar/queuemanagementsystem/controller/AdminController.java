@@ -1,9 +1,11 @@
 package com.tushar.queuemanagementsystem.controller;
 
+import java.net.URI;
 import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -44,39 +46,42 @@ public class AdminController {
     }
 
     @PostMapping("/users/admin")
-    @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('SUPER_ADMIN')")
-    public AdminUserResponse createAdminUser(@Valid @RequestBody CreateAdminRequest request) {
-        return adminService.createAdminUser(request);
+    public ResponseEntity<AdminUserResponse> createAdminUser(@Valid @RequestBody CreateAdminRequest request) {
+        AdminUserResponse response = adminService.createAdminUser(request);
+        return ResponseEntity
+                .created(URI.create("/api/v1/admin/users/" + response.id()))
+                .body(response);
     }
 
     @PostMapping("/centers")
-    @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('SUPER_ADMIN')")
-    public ServiceCenter createCenter(@Valid @RequestBody CreateCenterRequest request) {
-        return adminService.createCenter(request);
+    public ResponseEntity<ServiceCenter> createCenter(@Valid @RequestBody CreateCenterRequest request) {
+        ServiceCenter response = adminService.createCenter(request);
+        return ResponseEntity
+                .created(URI.create("/api/v1/admin/centers/" + response.getId()))
+                .body(response);
     }
 
     @PostMapping("/services")
-    @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('SUPER_ADMIN')")
-    public ServiceDefinition createService(@Valid @RequestBody CreateServiceRequest request) {
-        return adminService.createService(request);
+    public ResponseEntity<ServiceDefinition> createService(@Valid @RequestBody CreateServiceRequest request) {
+        ServiceDefinition response = adminService.createService(request);
+        return ResponseEntity
+                .created(URI.create("/api/v1/admin/services/" + response.getId()))
+                .body(response);
     }
 
     @PostMapping("/slots")
-    @ResponseStatus(HttpStatus.CREATED)
-    public Slot createSlot(@Valid @RequestBody CreateSlotRequest request) {
-        return adminService.createSlot(request);
+    public ResponseEntity<Slot> createSlot(@Valid @RequestBody CreateSlotRequest request) {
+        Slot response = adminService.createSlot(request);
+        return ResponseEntity
+                .created(URI.create("/api/v1/admin/slots/" + response.getId()))
+                .body(response);
     }
 
     @PostMapping("/queue/next")
     public QueueStatusResponse callNext(@Valid @RequestBody QueueControlRequest request) {
-        return queueService.callNext(request.queueKey(), request.counterName());
-    }
-
-    @PostMapping("/call-next")
-    public QueueStatusResponse callNextAlias(@Valid @RequestBody QueueControlRequest request) {
         return queueService.callNext(request.queueKey(), request.counterName());
     }
 

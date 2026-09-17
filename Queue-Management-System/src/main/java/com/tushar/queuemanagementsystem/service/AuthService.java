@@ -5,27 +5,34 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.tushar.queuemanagementsystem.common.ApiException;
+import com.tushar.queuemanagementsystem.config.AppProperties;
 import com.tushar.queuemanagementsystem.dtos.auth.AuthResponse;
 import com.tushar.queuemanagementsystem.dtos.auth.OtpSentResponse;
 import com.tushar.queuemanagementsystem.dtos.auth.SendOtpRequest;
 import com.tushar.queuemanagementsystem.dtos.auth.VerifyOtpRequest;
-import com.tushar.queuemanagementsystem.common.ApiException;
-import com.tushar.queuemanagementsystem.config.AppProperties;
 import com.tushar.queuemanagementsystem.model.UserAccount;
 import com.tushar.queuemanagementsystem.model.enums.UserRole;
 import com.tushar.queuemanagementsystem.repository.UserAccountRepository;
-import com.tushar.queuemanagementsystem.service.MockSmsService;
 import com.tushar.queuemanagementsystem.security.JwtService;
 
 @Service
 public class AuthService {
+
+    private static final Logger log = LoggerFactory.getLogger(AuthService.class);
+
+    private final Map<String, OtpRecord> otpMemoryStore = new ConcurrentHashMap<>();
+    private final Map<String, Integer> otpRateMemoryStore = new ConcurrentHashMap<>();
 
     private final UserAccountRepository userAccountRepository;
     private final PasswordEncoder passwordEncoder;
@@ -53,11 +60,7 @@ public class AuthService {
         enforceRateLimit(phone);
 
         String otp = String.format("%06d", ThreadLocalRandom.current().nextInt(0, 1_000_000));
-        redisTemplate.opsForValue().set(
-                otpKey(phone),
-                hashOtp(otp),
-                Duration.ofSeconds(appProperties.getAuth().getOtpTtlSeconds())
-        );
+        storeOtp(phone, otp);
 
         mockSmsService.sendOtp(phone, otp);
         return new OtpSentResponse(
@@ -71,7 +74,7 @@ public class AuthService {
     @Transactional
     public AuthResponse verifyOtp(VerifyOtpRequest request) {
         String phone = request.phone().trim();
-        String storedOtpHash = redisTemplate.opsForValue().get(otpKey(phone));
+        String storedOtpHash = readOtpHash(phone);
         if (storedOtpHash == null) {
             throw new ApiException("OTP expired or not requested");
         }
@@ -81,8 +84,7 @@ public class AuthService {
             throw new ApiException("Invalid OTP");
         }
 
-        redisTemplate.delete(otpKey(phone));
-        redisTemplate.delete(rateKey(phone));
+        clearOtp(phone);
 
         UserAccount user = userAccountRepository.findByPhone(phone)
                 .orElseGet(() -> createNewOtpUser(request, phone));
@@ -116,14 +118,72 @@ public class AuthService {
 
     private void enforceRateLimit(String phone) {
         String rateKey = rateKey(phone);
-        Long count = redisTemplate.opsForValue().increment(rateKey);
-        if (count != null && count == 1L) {
-            redisTemplate.expire(rateKey, Duration.ofSeconds(appProperties.getAuth().getOtpWindowSeconds()));
+        try {
+            Long count = redisTemplate.opsForValue().increment(rateKey);
+            if (count != null && count == 1L) {
+                redisTemplate.expire(rateKey, Duration.ofSeconds(appProperties.getAuth().getOtpWindowSeconds()));
+            }
+
+            if (count != null && count > appProperties.getAuth().getMaxOtpPerWindow()) {
+                throw new ApiException("OTP request limit reached. Please try again later.");
+            }
+            return;
+        } catch (RuntimeException ex) {
+            log.warn("Redis unavailable for OTP rate limiting; using in-memory fallback for phone {}", phone, ex);
         }
 
-        if (count != null && count > appProperties.getAuth().getMaxOtpPerWindow()) {
+        int count = otpRateMemoryStore.getOrDefault(phone, 0) + 1;
+        otpRateMemoryStore.put(phone, count);
+        if (count > appProperties.getAuth().getMaxOtpPerWindow()) {
             throw new ApiException("OTP request limit reached. Please try again later.");
         }
+    }
+
+    private void storeOtp(String phone, String otp) {
+        try {
+            redisTemplate.opsForValue().set(
+                    otpKey(phone),
+                    hashOtp(otp),
+                    Duration.ofSeconds(appProperties.getAuth().getOtpTtlSeconds())
+            );
+            return;
+        } catch (RuntimeException ex) {
+            log.warn("Redis unavailable for OTP storage; using in-memory fallback for phone {}", phone, ex);
+        }
+
+        otpMemoryStore.put(
+                phone,
+                new OtpRecord(hashOtp(otp), System.currentTimeMillis() + Duration.ofSeconds(appProperties.getAuth().getOtpTtlSeconds()).toMillis())
+        );
+    }
+
+    private String readOtpHash(String phone) {
+        try {
+            String stored = redisTemplate.opsForValue().get(otpKey(phone));
+            if (stored != null) {
+                return stored;
+            }
+        } catch (RuntimeException ex) {
+            log.warn("Redis unavailable while reading OTP for phone {}; using in-memory fallback", phone, ex);
+        }
+
+        OtpRecord record = otpMemoryStore.get(phone);
+        if (record == null || record.expiresAt() <= System.currentTimeMillis()) {
+            otpMemoryStore.remove(phone);
+            return null;
+        }
+        return record.hashedOtp();
+    }
+
+    private void clearOtp(String phone) {
+        try {
+            redisTemplate.delete(otpKey(phone));
+            redisTemplate.delete(rateKey(phone));
+        } catch (RuntimeException ex) {
+            log.warn("Redis unavailable while clearing OTP state for phone {}", phone, ex);
+        }
+        otpMemoryStore.remove(phone);
+        otpRateMemoryStore.remove(phone);
     }
 
     private UserAccount createNewOtpUser(VerifyOtpRequest request, String phone) {
@@ -160,6 +220,9 @@ public class AuthService {
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException("SHA-256 not supported", e);
         }
+    }
+
+    private record OtpRecord(String hashedOtp, long expiresAt) {
     }
 }
 

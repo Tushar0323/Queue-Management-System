@@ -35,8 +35,15 @@ public class DataSeeder {
                                          JdbcTemplate jdbcTemplate) {
         return args -> {
             refreshCenterTypeCheckConstraint(jdbcTemplate);
-            ensureAdminUser(userAccountRepository, passwordEncoder);
-            ensureSuperAdminUser(userAccountRepository, passwordEncoder);
+            
+            // Only seed admin users if explicitly enabled via environment variable
+            if ("true".equalsIgnoreCase(System.getenv("SEED_ADMIN_USERS"))) {
+                ensureAdminUser(userAccountRepository, passwordEncoder);
+                ensureSuperAdminUser(userAccountRepository, passwordEncoder);
+                log.info("Admin users seeded from DataSeeder");
+            } else {
+                log.info("Admin user seeding disabled (set SEED_ADMIN_USERS=true to enable)");
+            }
 
             ServiceCenter delhiRto = ensureCenter(serviceCenterRepository, "Delhi - Sarai Kale Khan RTO Office", CenterType.RTO, "Delhi - Sarai Kale Khan RTO Office");
             ServiceCenter mumbaiRto = ensureCenter(serviceCenterRepository, "Mumbai - Andheri RTO Office", CenterType.RTO, "Mumbai - Andheri RTO Office");

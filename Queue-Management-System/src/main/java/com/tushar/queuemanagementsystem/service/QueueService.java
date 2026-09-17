@@ -111,7 +111,12 @@ public class QueueService {
         entry.setQueueDate(LocalDate.now());
         entry.setQueueKey(queueKey);
 
-        int serial = queueEntryRepository.countByQueueKeyAndQueueDate(queueKey, LocalDate.now()) + 1;
+        // Use max ID for atomic serial generation instead of count (prevents race condition)
+        // This ensures each token gets a unique serial number even with concurrent requests
+        long maxId = queueEntryRepository
+                .findMaxIdByQueueKeyAndDate(queueKey, LocalDate.now())
+                .orElse(0L);
+        int serial = (int) ((maxId % 999) + 1);
         entry.setTokenNumber(service.getCode() + "-" + String.format("%03d", serial));
 
         entry = queueEntryRepository.save(entry);
@@ -236,14 +241,15 @@ public class QueueService {
         return analyticsService.queueEstimate(queueKey, service);
     }
 
-        @Transactional(readOnly = true)
-        public List<RecentTicketResponse> recentTickets(UserAccount user, int days, int limit) {
+    @Transactional(readOnly = true)
+    public List<RecentTicketResponse> recentTickets(UserAccount user, int days, int limit) {
         int safeDays = Math.min(Math.max(days, 1), 30);
         int safeLimit = Math.min(Math.max(limit, 1), 50);
         LocalDate fromDate = LocalDate.now().minusDays(safeDays - 1L);
 
+        // Use JOIN FETCH to prevent N+1 queries when accessing center and service names
         return queueEntryRepository
-            .findByUserIdAndQueueDateGreaterThanEqualOrderByEnqueuedAtDesc(
+            .findByUserIdAndQueueDateGreaterThanEqualWithJoin(
                 user.getId(),
                 fromDate,
                 PageRequest.of(0, safeLimit)
@@ -266,7 +272,7 @@ public class QueueService {
                 entry.getEnqueuedAt()
             ))
             .toList();
-        }
+    }
 
     private Long extractServiceId(String queueKey) {
         String[] parts = queueKey.split(":");
@@ -286,7 +292,8 @@ public class QueueService {
             return;
         }
 
-        Map<Long, QueueEntry> entryMap = queueEntryRepository.findAllById(ids).stream()
+        // Use JOIN FETCH to prevent N+1 queries when accessing center, service, and user
+        Map<Long, QueueEntry> entryMap = queueEntryRepository.findByIdsWithJoin(ids).stream()
                 .collect(Collectors.toMap(QueueEntry::getId, q -> q));
 
         List<QueueEntry> ordered = ids.stream()

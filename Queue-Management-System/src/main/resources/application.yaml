@@ -5,7 +5,7 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5433/qms_db}
     username: ${DB_USERNAME:postgres}
     password: ${DB_PASSWORD:123456}
-    driver-class-name: org.postgresql.Driver
+    driver-class-name: ${DB_DRIVER_CLASS_NAME:org.postgresql.Driver}
   jpa:
     hibernate:
       ddl-auto: update
@@ -28,7 +28,7 @@ spring:
         spring:
           json:
             trusted:
-              packages: "*"
+              packages: "com.tushar.queuemanagementsystem.event,com.tushar.queuemanagementsystem.dtos"
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
@@ -40,11 +40,11 @@ spring:
       write-dates-as-timestamps: false
 
 server:
-  port: ${PORT:8080}
+  port: ${PORT:8081}
 
 app:
   jwt:
-    secret: ${JWT_SECRET:44330d1ed6e84e80030769afb9acced2700592c3125b0a0b2fdf22c21eb29e4fa0d66731a5ad5eb569938e14fb068f3dc5103cf28086ba79a04877ab742fe969}
+    secret: ${JWT_SECRET:local-dev-secret-key-please-change-1234567890}
     access-token-minutes: ${JWT_ACCESS_MINUTES:180}
   auth:
     otp-ttl-seconds: ${OTP_TTL_SECONDS:300}

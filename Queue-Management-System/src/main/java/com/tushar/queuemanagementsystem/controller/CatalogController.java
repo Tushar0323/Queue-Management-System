@@ -1,15 +1,16 @@
 package com.tushar.queuemanagementsystem.controller;
 
-import com.tushar.queuemanagementsystem.dtos.catalog.CenterCatalogResponse;
-import com.tushar.queuemanagementsystem.dtos.catalog.ServiceCatalogResponse;
-import com.tushar.queuemanagementsystem.repository.ServiceCenterRepository;
-import com.tushar.queuemanagementsystem.repository.ServiceDefinitionRepository;
+import java.util.List;
+
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
+import com.tushar.queuemanagementsystem.dtos.catalog.CenterCatalogResponse;
+import com.tushar.queuemanagementsystem.dtos.catalog.ServiceCatalogResponse;
+import com.tushar.queuemanagementsystem.repository.ServiceCenterRepository;
+import com.tushar.queuemanagementsystem.repository.ServiceDefinitionRepository;
 
 @RestController
 @RequestMapping("/api/v1/catalog")
@@ -26,6 +27,7 @@ public class CatalogController {
 
     @GetMapping("/centers")
     public List<CenterCatalogResponse> centers() {
+        // Note: Catalog endpoints are public for browsing, but booking requires authentication
         return serviceCenterRepository.findAll().stream()
                 .map(center -> new CenterCatalogResponse(
                         center.getId(),

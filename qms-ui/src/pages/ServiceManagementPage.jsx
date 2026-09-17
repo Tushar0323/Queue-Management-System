@@ -45,8 +45,8 @@ export default function ServiceManagementPage({ notify }) {
           <select className="input" value={service.centerType} onChange={(e) => setService((p) => ({ ...p, centerType: e.target.value }))}>
             {centerTypes.map((type) => <option key={type} value={type}>{type}</option>)}
           </select>
-          <input className="input" placeholder="Service name" value={service.name} onChange={(e) => setService((p) => ({ ...p, name: e.target.value }))} required />
-          <input className="input" placeholder="Service code" value={service.code} onChange={(e) => setService((p) => ({ ...p, code: e.target.value }))} required />
+          <input className="input" type="number" min={1} placeholder="Service name" value={service.name} onChange={(e) => setService((p) => ({ ...p, name: e.target.value }))} required />
+          <input className="input" placeholder="Service code" maxLength={10} value={service.code} onChange={(e) => setService((p) => ({ ...p, code: e.target.value }))} required />
           <input className="input" type="number" min={1} value={service.averageServiceMinutes} onChange={(e) => setService((p) => ({ ...p, averageServiceMinutes: e.target.value }))} required />
           <input className="input" type="number" min={1} value={service.counters} onChange={(e) => setService((p) => ({ ...p, counters: e.target.value }))} required />
           <button className="btn" type="submit">Create Service</button>
@@ -59,9 +59,9 @@ export default function ServiceManagementPage({ notify }) {
 
         <div className="mt-5 grid gap-3">
           <input className="input" placeholder="Full name" value={adminUser.fullName} onChange={(e) => setAdminUser((p) => ({ ...p, fullName: e.target.value }))} required />
-          <input className="input" type="email" placeholder="Email" value={adminUser.email} onChange={(e) => setAdminUser((p) => ({ ...p, email: e.target.value }))} required />
-          <input className="input" type="password" minLength={8} placeholder="Password" value={adminUser.password} onChange={(e) => setAdminUser((p) => ({ ...p, password: e.target.value }))} required />
-          <input className="input" placeholder="Phone" value={adminUser.phone} onChange={(e) => setAdminUser((p) => ({ ...p, phone: e.target.value }))} />
+          <input className="input" type="email" placeholder="Email" value={adminUser.email} onChange={(e) => setAdminUser((p) => ({ ...p, email: e.target.value }))} pattern="[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}" required />
+          <input className="input" type="password" minLength={8} placeholder="Password (min 8 chars)" value={adminUser.password} onChange={(e) => setAdminUser((p) => ({ ...p, password: e.target.value }))} required />
+          <input className="input" type="tel" placeholder="Phone (10 digits)" pattern="^[0-9]{10}$" maxLength={10} value={adminUser.phone} onChange={(e) => setAdminUser((p) => ({ ...p, phone: e.target.value }))} required />
           <input className="input" type="number" min={1} placeholder="Center ID" value={adminUser.centerId} onChange={(e) => setAdminUser((p) => ({ ...p, centerId: e.target.value }))} required />
           <button className="btn" type="submit">Assign Admin</button>
         </div>

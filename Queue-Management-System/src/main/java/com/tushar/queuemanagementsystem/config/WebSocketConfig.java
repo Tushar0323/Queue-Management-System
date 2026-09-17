@@ -12,7 +12,12 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
-        registry.addEndpoint("/ws").setAllowedOriginPatterns("*").withSockJS();
+        String corsOrigins = System.getenv("CORS_ORIGINS");
+        if (corsOrigins != null && !corsOrigins.isBlank()) {
+            registry.addEndpoint("/ws").setAllowedOrigins(corsOrigins.split(",")).withSockJS();
+        } else {
+            registry.addEndpoint("/ws").setAllowedOrigins("http://localhost:3000", "http://127.0.0.1:3000").withSockJS();
+        }
     }
 
     @Override

@@ -28,11 +28,11 @@ export default function CenterManagementPage({ notify }) {
         <p className="mt-1 text-sm text-slate-400">Create and maintain service centers.</p>
 
         <div className="mt-5 grid gap-3">
-          <input className="input" placeholder="Center name" value={center.name} onChange={(e) => setCenter((p) => ({ ...p, name: e.target.value }))} required />
+          <input className="input" placeholder="Center name" minLength={3} maxLength={100} value={center.name} onChange={(e) => setCenter((p) => ({ ...p, name: e.target.value }))} required />
           <select className="input" value={center.type} onChange={(e) => setCenter((p) => ({ ...p, type: e.target.value }))}>
             {centerTypes.map((type) => <option key={type} value={type}>{type}</option>)}
           </select>
-          <input className="input" placeholder="Address" value={center.address} onChange={(e) => setCenter((p) => ({ ...p, address: e.target.value }))} required />
+          <input className="input" placeholder="Address" minLength={5} maxLength={200} value={center.address} onChange={(e) => setCenter((p) => ({ ...p, address: e.target.value }))} required />
           <button className="btn" type="submit" disabled={loading}>{loading ? 'Saving...' : 'Create Center'}</button>
         </div>
       </form>
